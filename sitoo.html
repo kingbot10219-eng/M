@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTRA XMODZ | ⚡ ANIMATED INTERFACE</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-analytics-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Rajdhani:wght@300;600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --neon-pink: #ff00c1;
+            --neon-yellow: #f0ff00;
+            --bg: #030303;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border-glow: 0 0 20px rgba(0, 242, 255, 0.5);
+            --pink-glow: 0 0 20px rgba(255, 0, 193, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { 
+            background: linear-gradient(var(--bg), var(--neon), var(--bg));
+            border-radius: 10px;
+            box-shadow: inset 0 0 5px var(--neon);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        #particles-js {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(1deg); }
+        }
+
+        @keyframes neon-pulse {
+            0% { box-shadow: 0 0 5px var(--neon); }
+            50% { box-shadow: 0 0 25px var(--neon); }
+            100% { box-shadow: 0 0 5px var(--neon); }
+        }
+
+        @keyframes bg-glow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header-elite {
+            padding: 40px 20px;
+            text-align: center;
+            background: linear-gradient(-45deg, #000, #0a0a0a, #050505, #000);
+            background-size: 400% 400%;
+            animation: bg-glow 10s ease infinite;
+            border-bottom: 2px solid var(--neon);
+            position: relative;
+        }
+
+        .main-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid var(--neon);
+            margin-bottom: 15px;
+            animation: floating 4s ease-in-out infinite, neon-pulse 2s infinite;
+            object-fit: cover;
+        }
+
+        .title-glow {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.8rem;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon), 0 0 20px var(--neon);
+            letter-spacing: 4px;
+        }
+
+        .nav-mega {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--neon-pink);
+        }
+
+        .nav-link {
+            padding: 10px 18px;
+            color: #ccc;
+            text-decoration: none;
+            font-family: 'Orbitron';
+            font-size: 0.75rem;
+            transition: 0.4s;
+            border-radius: 30px;
+            margin: 0 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--neon);
+            background: rgba(0, 242, 255, 0.1);
+            box-shadow: inset 0 0 10px rgba(0, 242, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .content-wrap {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .view-pane { display: none; }
+        .view-pane.active { display: block; animation: zoomIn 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
+
+        .grid-pro {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .card-vip {
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 25px;
+            padding: 15px;
+            transition: 0.5s;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+
+        .card-vip:hover {
+            transform: translateY(-15px) rotateX(10deg);
+            border-color: var(--neon);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), var(--border-glow);
+        }
+
+        .card-vip img {
+            width: 100%;
+            height: 200px;
+            border-radius: 20px;
+            object-fit: cover;
+            margin-bottom: 15px;
+        }
+
+        .price-badge {
+            background: var(--neon-pink);
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 900;
+            position: absolute;
+            top: 25px; right: 25px;
+        }
+
+        .chat-frame {
+            height: 600px;
+            background: #080808;
+            border: 2px solid var(--neon);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: var(--border-glow);
+        }
+
+        #chat-render {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            background-image: radial-gradient(circle at 50% 50%, #111 0%, #080808 100%);
+        }
+
+        .msg-pop {
+            max-width: 85%;
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 20px 20px 20px 0;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--neon);
+            animation: fadeInLeft 0.4s;
+        }
+
+        .chat-controls {
+            padding: 20px;
+            background: #000;
+            display: flex;
+            gap: 15px;
+            border-top: 1px solid #222;
+        }
+
+        .neon-input {
+            width: 100%;
+            background: #111;
+            border: 1px solid #333;
+            padding: 15px 25px;
+            border-radius: 50px;
+            color: white;
+            font-family: 'Rajdhani';
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            border-radius: 50px;
+            border: none;
+            font-family: 'Orbitron';
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-buy { background: var(--neon); color: #000; }
+        .btn-coupon { background: transparent; border: 2px solid var(--neon-pink); color: #fff; }
+
+        footer {
+            text-align: center;
+            padding: 50px;
+            color: #333;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <header class="header-elite">
+        <img src="" id="site-logo" class="main-logo animate__animated animate__fadeInDown">
+        <h1 class="title-glow animate__animated animate__pulse animate__infinite">ULTRA XMODZ ⚡</h1>
+        <p style="color:var(--neon-pink); font-family:'Permanent Marker';">Mano, los mejores mods están aquí 😈</p>
+    </header>
+
+    <nav class="nav-mega">
+        <a href="javascript:void(0)" class="nav-link active" onclick="goSec('store', this)">
+            <i class="fas fa-shopping-cart"></i> STORE
+        </a>
+        <a href="javascript:void(0)" class="nav-link" onclick="goSec('chat', this)">
+            <i class="fas fa-comments"></i> CHAT
+        </a>
+        <a href="javascript:void(0)" class="nav-link" onclick="goSec('reviews', this)">
+            <i class="fas fa-star"></i> REVIEWS
+        </a>
+        <a href="javascript:void(0)" class="nav-link" onclick="goSec('status', this)">
+            <i class="fas fa-signal"></i> STATUS
+        </a>
+    </nav>
+
+    <div class="content-wrap">
+        <section id="store" class="view-pane active">
+            <h2 style="font-family:'Orbitron'; margin-bottom:30px; text-align:center;">🚀 ARCHIVOS VIP DISPONIBLES 🚀</h2>
+            <div id="store-grid" class="grid-pro"></div>
+        </section>
+
+        <section id="chat" class="view-pane">
+            <div class="chat-frame">
+                <div id="chat-render"></div>
+                <div class="chat-controls">
+                    <input type="text" id="ch-nick" class="neon-input" placeholder="Tu Nick 👤" style="width:30%; margin:0;">
+                    <input type="text" id="ch-msg" class="neon-input" placeholder="Escribe un mensaje... 💬" style="flex:1; margin:0;">
+                    <button onclick="pushMsg()" class="btn-action btn-buy" style="width:60px; margin:0;">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="reviews" class="view-pane">
+            <div style="max-width:700px; margin:auto;">
+                <div class="card-vip" style="margin-bottom:40px; padding:30px;">
+                    <h3 style="font-family:'Orbitron'; color:var(--neon);">COMENTA TU EXPERIENCIA ⭐</h3>
+                    <input type="text" id="re-user" class="neon-input" placeholder="Nombre de usuario">
+                    <textarea id="re-txt" class="neon-input" style="height:120px; border-radius:20px;" placeholder="¿Qué tal te funcionó el mod, mano?"></textarea>
+                    <button onclick="pushReview()" class="btn-action btn-buy">PUBLICAR RESEÑA 💎</button>
+                </div>
+                <div id="review-wall"></div>
+            </div>
+        </section>
+
+        <section id="status" class="view-pane">
+            <div class="card-vip" style="text-align:center; padding:50px;">
+                <i class="fas fa-shield-alt" style="font-size:4rem; color:var(--neon); margin-bottom:20px;"></i>
+                <h2 style="font-family:'Orbitron';">SISTEMA ANTI-BAN 🛡️</h2>
+                <div style="background:#111; padding:15px; border-radius:10px; border:1px dashed var(--neon-pink); margin-top:20px;">
+                    ESTADO: <span style="color:#00ff00; font-weight:bold;">OPERATIVO ✅</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        DESIGNED BY ULTRA XMODZ🧪 v1.0.0<br>
+        POWERED BY ULTRA XMODZ
+    </footer>
+
+    <script>
+        // --- CONFIGURACIÓN FIREBASE ACTUALIZADA ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyC2HdqVSJ1odQogSlNQHZAKDTamvXHmSDo",
+            authDomain: "ultramodz-59404.firebaseapp.com",
+            databaseURL: "https://ultramodz-59404-default-rtdb.firebaseio.com",
+            projectId: "ultramodz-59404",
+            storageBucket: "ultramodz-59404.firebasestorage.app",
+            messagingSenderId: "718645790531",
+            appId: "1:718645790531:web:8f0626593568867c6251f6",
+            measurementId: "G-S0FGDZD02R"
+        };
+
+        // Inicialización
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        if(firebase.analytics) firebase.analytics();
+
+        // 1. GESTIÓN DE SECCIONES
+        function goSec(id, el) {
+            document.querySelectorAll('.view-pane').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+        }
+
+        // 2. BRANDING
+        db.ref('branding').on('value', snap => {
+            const data = snap.val();
+            if(data && data.logo) document.getElementById('site-logo').src = data.logo;
+        });
+
+        // 3. PRODUCTOS
+        db.ref('productos').on('value', snap => {
+            const grid = document.getElementById('store-grid');
+            grid.innerHTML = "";
+            snap.forEach(child => {
+                const p = child.val();
+                grid.innerHTML += `
+                    <div class="card-vip animate__animated animate__fadeInUp">
+                        <span class="price-badge">VIP 🔥</span>
+                        <img src="${p.img}">
+                        <div style="text-align:center;">
+                            <h3 style="font-family:'Orbitron'; font-size:1.1rem; margin-bottom:15px;">${p.nombre}</h3>
+                            <button class="btn-action btn-buy" onclick="window.location.href='https://wa.me/${p.num}?text=Hola mano, quiero el mod: ${p.nombre}'">
+                                COMPRAR 🛒
+                            </button>
+                        </div>
+                    </div>`;
+            });
+        });
+
+        // 4. CHAT
+        function pushMsg() {
+            const nick = document.getElementById('ch-nick').value || "Anon";
+            const msg = document.getElementById('ch-msg').value;
+            if(msg.trim() !== "") {
+                db.ref('chat').push({ user: nick, msg: msg, date: Date.now() });
+                document.getElementById('ch-msg').value = "";
+            }
+        }
+
+        db.ref('chat').limitToLast(20).on('value', snap => {
+            const render = document.getElementById('chat-render');
+            render.innerHTML = "";
+            snap.forEach(child => {
+                const m = child.val();
+                render.innerHTML += `<div class="msg-pop"><b>${m.user} ⚡</b><span>${m.msg}</span></div>`;
+            });
+            render.scrollTop = render.scrollHeight;
+        });
+
+        // 5. REVIEWS
+        function pushReview() {
+            const user = document.getElementById('re-user').value || "Usuario VIP";
+            const text = document.getElementById('re-txt').value;
+            if(text.trim() !== "") {
+                db.ref('reviews').push({ user, text });
+                document.getElementById('re-txt').value = "";
+                alert("¡Gracias mano! 💎");
+            }
+        }
+
+        db.ref('reviews').on('value', snap => {
+            const wall = document.getElementById('review-wall');
+            wall.innerHTML = "";
+            snap.forEach(child => {
+                const r = child.val();
+                wall.innerHTML += `
+                    <div class="story-review">
+                        <b style="color:var(--neon);">${r.user} ✅</b>
+                        <p style="color:#ccc;">"${r.text}"</p>
+                    </div>`;
+            });
+        });
+
+        // 6. PARTICULAS
+        particlesJS('particles-js', {
+            "particles": {
+                "number": { "value": 60 },
+                "color": { "value": "#00f2ff" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.3 },
+                "size": { "value": 2 },
+                "line_linked": { "enable": true, "distance": 150, "color": "#00f2ff", "opacity": 0.1, "width": 1 },
+                "move": { "enable": true, "speed": 1.5 }
+            }
+        });
+    </script>
+</body>
+</html>
