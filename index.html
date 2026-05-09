@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ULTRAMODZ PRO | COMMAND CENTER</title>
+    <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-database-compat.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&family=Source+Code+Pro:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-gold: #f0ff00;
+            --neon-purple: #bc13fe;
+            --neon-red: #ff0055;
+            --dark-core: #050505;
+            --glass: rgba(15, 15, 15, 0.9);
+            --font-main: 'Rajdhani', sans-serif;
+            --font-tech: 'Orbitron', sans-serif;
+        }
+
+        /* SCROLL & RESET */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-thumb { background: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
+
+        body {
+            background: var(--dark-core);
+            color: #fff;
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* BACKGROUND ELEMENTS */
+        #particles-js { position: fixed; inset: 0; z-index: -1; }
+        .cyber-grid {
+            position: fixed; inset: 0;
+            background-image: linear-gradient(rgba(0, 242, 255, 0.05) 1px, transparent 1px), 
+                              linear-gradient(90deg, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: -1;
+            perspective: 500px;
+        }
+
+        /* LOGIN SYSTEM */
+        #login-overlay {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+
+        .login-box {
+            background: var(--glass);
+            padding: 40px 25px;
+            border-radius: 2px; /* Estilo Sharp */
+            width: 100%; max-width: 400px;
+            border: 1px solid var(--neon-blue);
+            box-shadow: inset 0 0 20px rgba(0, 242, 255, 0.1), 0 0 40px rgba(0, 0, 0, 0.8);
+            text-align: center;
+        }
+
+        .login-box h2 { font-family: var(--font-tech); color: var(--neon-blue); letter-spacing: 5px; margin-bottom: 30px; }
+
+        /* INPUTS & UI */
+        .input-wrap { position: relative; margin-bottom: 25px; }
+        .input-wrap i { position: absolute; left: 15px; top: 15px; color: var(--neon-blue); }
+        
+        input, textarea {
+            width: 100%; padding: 15px 15px 15px 45px;
+            background: rgba(255,255,255,0.03); border: 1px solid #222;
+            color: #fff; border-radius: 5px; transition: 0.3s;
+            font-family: var(--font-main); font-size: 1rem;
+        }
+
+        input:focus { border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(0, 242, 255, 0.2); }
+
+        /* MULTIMEDIA PANEL (BANNER & LOGO) */
+        .asset-manager {
+            display: grid; grid-template-columns: 80px 1fr; gap: 15px;
+            background: rgba(255,255,255,0.02); padding: 15px; border-radius: 10px; margin-bottom: 20px;
+        }
+
+        .logo-upload {
+            width: 80px; height: 80px; background: #111; border: 1px dashed var(--neon-blue);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; cursor: pointer; position: relative;
+        }
+
+        .banner-upload {
+            height: 80px; background: #111; border: 1px dashed var(--neon-purple);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; cursor: pointer; position: relative;
+        }
+
+        .preview-img { width: 100%; height: 100%; object-fit: cover; }
+        .upload-icon { position: absolute; font-size: 1.2rem; color: #444; }
+
+        /* VIDEO UPLOAD PANEL */
+        .video-box {
+            width: 100%; height: 200px; background: #000; border: 1px solid #333;
+            border-radius: 15px; margin-bottom: 25px; position: relative;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+
+        .video-box video { width: 100%; height: 100%; object-fit: cover; }
+        .video-btn {
+            position: absolute; bottom: 15px; right: 15px;
+            background: var(--neon-blue); color: #000; padding: 10px 20px;
+            border-radius: 30px; font-family: var(--font-tech); font-size: 0.7rem;
+            cursor: pointer; box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        /* BUTTONS */
+        .btn-pro {
+            width: 100%; padding: 18px; border: none; font-family: var(--font-tech);
+            font-weight: 700; text-transform: uppercase; cursor: pointer; transition: 0.4s;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+        }
+
+        .btn-blue { background: var(--neon-blue); color: #000; }
+        .btn-blue:hover { transform: translateY(-3px); box-shadow: 0 5px 20px var(--neon-blue); }
+        .btn-gold { background: var(--neon-gold); color: #000; }
+
+        /* HEADER */
+        .top-bar {
+            padding: 20px; background: rgba(0,0,0,0.8); backdrop-filter: blur(15px);
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #111; position: sticky; top: 0; z-index: 1000;
+        }
+
+        .brand { font-family: var(--font-tech); font-size: 1.4rem; letter-spacing: 2px; }
+        .brand span { color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); }
+
+        /* DASHBOARD STATS */
+        .stats { display: flex; gap: 15px; padding: 20px; overflow-x: auto; }
+        .stat-node {
+            min-width: 140px; background: #0f0f0f; padding: 20px; border-radius: 15px;
+            border: 1px solid #1a1a1a; text-align: center;
+        }
+        .stat-node h5 { font-size: 0.6rem; color: #555; margin-bottom: 5px; }
+        .stat-node p { font-family: var(--font-tech); color: var(--neon-blue); font-size: 1.2rem; }
+
+        /* NAV BAR */
+        .nav-dock {
+            position: fixed; bottom: 15px; left: 15px; right: 15px;
+            height: 70px; background: var(--glass); border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1); display: flex;
+            justify-content: space-around; align-items: center; z-index: 1001;
+            backdrop-filter: blur(20px);
+        }
+
+        .nav-link { color: #555; font-size: 1.3rem; transition: 0.3s; padding: 10px; }
+        .nav-link.active { color: var(--neon-blue); text-shadow: 0 0 15px var(--neon-blue); transform: scale(1.2); }
+
+        /* VIEWS */
+        #main-app { display: none; }
+        .view { display: none; padding: 20px; padding-bottom: 100px; animation: fadeIn 0.5s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* LISTS */
+        .item-row {
+            background: #0a0a0a; padding: 15px; border-radius: 12px;
+            margin-bottom: 10px; display: flex; justify-content: space-between;
+            align-items: center; border-left: 4px solid var(--neon-purple);
+        }
+
+        /* ALERTS */
+        .alert {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            padding: 15px 30px; background: var(--neon-blue); color: #000;
+            font-weight: 700; border-radius: 5px; z-index: 10000; display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+    <div class="cyber-grid"></div>
+
+    <div id="sys-alert" class="alert">ACCESO CONCEDIDO</div>
+
+    <section id="login-overlay">
+        <div class="login-box">
+            <div style="margin-bottom: 20px;">
+                <img src="https://i.ibb.co/vzS8nZq/shield.png" width="80" alt="Shield">
+            </div>
+            <h2>ULTRA XMODZ</h2>
+            <div class="input-wrap">
+                <i class="fas fa-user-secret"></i>
+                <input type="email" id="adm-email" placeholder="ADMIN EMAIL">
+            </div>
+            <div class="input-wrap">
+                <i class="fas fa-fingerprint"></i>
+                <input type="password" id="adm-pass" placeholder="MASTER CODE">
+            </div>
+            <button class="btn-pro btn-blue" onclick="attemptLogin()">SINCRONIZAR TERMINAL</button>
+            <p style="color: #333; margin-top: 20px; font-size: 0.7rem;">BY ULTRA MODZ</p>
+        </div>
+    </section>
+
+    <div id="main-app">
+        <header class="top-bar">
+            <div class="brand">ULTRA<span>XMODZ</span></div>
+            <div id="staff-badge" style="font-size: 0.7rem; background: #111; padding: 5px 12px; border-radius: 20px; color: var(--neon-blue); border: 1px solid var(--neon-blue);">STAFF</div>
+        </header>
+
+        <section class="stats">
+            <div class="stat-node"><h5>NODOS ACTIVOS</h5><p id="count-online">0</p></div>
+            <div class="stat-node"><h5>MODS CLOUD</h5><p id="count-mods">0</p></div>
+            <div class="stat-node"><h5>VENTAS 24H</h5><p>0</p></div>
+        </section>
+
+        <main id="view-router">
+            
+            <section id="view-comms" class="view active">
+                <h3 style="font-family: var(--font-tech); margin-bottom: 15px; font-size: 0.8rem; color: var(--neon-gold);">GAEL XIT PRIVATE COMMS</h3>
+                <div id="chat-box" style="height: 350px; overflow-y: auto; background: rgba(0,0,0,0.5); border-radius: 15px; padding: 15px; margin-bottom: 15px;"></div>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="msg-input" placeholder="Comando de voz o texto...">
+                    <button onclick="sendMsg()" style="background: var(--neon-blue); border: none; width: 60px; border-radius: 10px;"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </section>
+
+            <section id="view-upload" class="view">
+                <div style="margin-bottom: 20px; border-bottom: 1px solid #222; padding-bottom: 10px;">
+                    <h2 style="font-family: var(--font-tech);">PRODUCT MANAGER</h2>
+                </div>
+
+                <div class="asset-manager">
+                    <div class="logo-upload" onclick="triggerFile('file-logo')">
+                        <i class="fas fa-plus upload-icon"></i>
+                        <img id="prev-logo" class="preview-img">
+                    </div>
+                    <div class="banner-upload" onclick="triggerFile('file-banner')">
+                        <i class="fas fa-image upload-icon"></i>
+                        <img id="prev-banner" class="preview-img">
+                    </div>
+                </div>
+                <input type="file" id="file-logo" hidden accept="image/*" onchange="preview(this, 'prev-logo')">
+                <input type="file" id="file-banner" hidden accept="image/*" onchange="preview(this, 'prev-banner')">
+
+                <div class="video-box" id="vid-container">
+                    <i class="fas fa-clapperboard" style="font-size: 3rem; color: #111;"></i>
+                    <video id="prev-video" style="display: none;" controls></video>
+                    <div class="video-btn" onclick="triggerFile('file-video')">SELECCIONAR VIDEO</div>
+                </div>
+                <input type="file" id="file-video" hidden accept="video/*" onchange="previewVideo(this)">
+
+                <div class="input-wrap">
+                    <i class="fas fa-cube"></i>
+                    <input type="text" id="m-title" placeholder="MOD NAME (EJ: FREE FIRE HACK)">
+                </div>
+                <div class="input-wrap">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <input type="text" id="m-price" placeholder="PRICE (USD/MXN)">
+                </div>
+                <div class="input-wrap">
+                    <i class="fab fa-whatsapp"></i>
+                    <input type="number" id="m-wa" placeholder="WHATSAPP TARGET">
+                </div>
+                <textarea id="m-desc" placeholder="LISTA DE FUNCIONES..." style="height: 100px; padding: 15px;"></textarea>
+
+                <button class="btn-pro btn-gold" onclick="deployMod()" style="margin-top: 20px;">ENVIAR A LA NUBE</button>
+            </section>
+
+            <section id="view-core" class="view">
+                <div class="login-box" style="background: transparent; border: 1px solid #222; box-shadow: none;">
+                    <h3 style="font-family: var(--font-tech); color: var(--neon-red);">KERNEL CONTROL</h3>
+                    <p style="font-size: 0.8rem; color: #444; margin: 15px 0;">Modificar la seguridad del sistema global.</p>
+                    
+                    <div class="input-wrap">
+                        <i class="fas fa-shield-alt"></i>
+                        <input type="text" id="core-pass-change" placeholder="NUEVO MASTER CODE">
+                    </div>
+                    <button class="btn-pro btn-blue" onclick="changeMasterPass()">ACTUALIZAR NÚCLEO</button>
+
+                    <div style="margin-top: 40px; text-align: left;">
+                        <h4 style="font-size: 0.7rem; color: var(--neon-gold); letter-spacing: 2px;">STAFF CONECTADO</h4>
+                        <div id="staff-online-list" style="margin-top: 10px;"></div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <nav class="nav-dock">
+            <a href="#" class="nav-link active" onclick="route('view-comms', this)"><i class="fas fa-terminal"></i></a>
+            <a href="#" class="nav-link admin-only" onclick="route('view-upload', this)"><i class="fas fa-cloud-upload-alt"></i></a>
+            <a href="#" class="nav-link admin-only" onclick="route('view-core', this)"><i class="fas fa-microchip"></i></a>
+            <a href="#" class="nav-link" onclick="location.reload()"><i class="fas fa-power-off"></i></a>
+        </nav>
+    </div>
+
+    <script>
+        // FIREBASE V11 - CONFIGURACIÓN ACTUALIZADA DESDE CAPTURA
+        const firebaseConfig = {
+            apiKey: "AIzaSyC2HdqVSJ1odQogSlNQHZAKDTamvXHmSDo",
+            authDomain: "ultramodz-59404.firebaseapp.com",
+            databaseURL: "https://ultramodz-59404-default-rtdb.firebaseio.com",
+            projectId: "ultramodz-59404",
+            storageBucket: "ultramodz-59404.firebasestorage.app",
+            messagingSenderId: "718645790531",
+            appId: "1:718645790531:web:8f0626593568867c6251f6",
+            measurementId: "G-S0FGDZD02R"
+        };
+
+        // Inicialización compatible con SDK v9 Compat
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let CURRENT_MASTER = "XMODZ";
+        let MY_EMAIL = "";
+        const GAEL_MASTER = "gaelxit@gmail.com";
+        const STAFF = ["brayanvip@gmail.com", "leomods@gmail.com", "flashxit@gmail.com"];
+
+        // BOOT SYSTEM
+        db.ref('system/config/pass').on('value', s => { if(s.exists()) CURRENT_MASTER = s.val(); });
+
+        // LOGIC: AUTH
+        function attemptLogin() {
+            const email = document.getElementById('adm-email').value.toLowerCase().trim();
+            const pass = document.getElementById('adm-pass').value.trim();
+
+            if(pass !== CURRENT_MASTER) return showAlert("ACCESS DENIED", "var(--neon-red)");
+
+            if(email === GAEL_MASTER || STAFF.includes(email)) {
+                MY_EMAIL = email;
+                launchApp(email === GAEL_MASTER);
+            } else {
+                showAlert("STAFF NOT FOUND", "var(--neon-red)");
+            }
+        }
+
+        function launchApp(isAdmin) {
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            if(!isAdmin) document.querySelectorAll('.admin-only').forEach(el => el.remove());
+            
+            const node = db.ref('system/online_nodes').push();
+            node.set({ email: MY_EMAIL, time: Date.now() });
+            node.onDisconnect().remove();
+
+            showAlert("WELCOME " + MY_EMAIL.split('@')[0].toUpperCase(), "var(--neon-blue)");
+            loadLiveStats();
+            syncChat();
+        }
+
+        // LOGIC: FILE MANAGEMENT (MOBILE OPTIMIZED)
+        function triggerFile(id) { document.getElementById(id).click(); }
+
+        function preview(input, prevId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const prev = document.getElementById(prevId);
+                    prev.src = e.target.result;
+                    prev.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function previewVideo(input) {
+            if (input.files && input.files[0]) {
+                const video = document.getElementById('prev-video');
+                video.src = URL.createObjectURL(input.files[0]);
+                video.style.display = 'block';
+                document.getElementById('vid-container').querySelector('i').style.display = 'none';
+            }
+        }
+
+        // LOGIC: CLOUD DEPLOY
+        function deployMod() {
+            const data = {
+                title: document.getElementById('m-title').value,
+                price: document.getElementById('m-price').value,
+                wa: document.getElementById('m-wa').value,
+                desc: document.getElementById('m-desc').value,
+                logo: document.getElementById('prev-logo').src || "none",
+                banner: document.getElementById('prev-banner').src || "none",
+                author: MY_EMAIL
+            };
+
+            if(!data.title || !data.wa) return showAlert("DATA INCOMPLETE", "var(--neon-red)");
+
+            db.ref('web/inventory').push(data).then(() => {
+                showAlert("MOD DEPLOYED SUCCESSFULLY", "var(--neon-gold)");
+                setTimeout(() => location.reload(), 1500);
+            });
+        }
+
+        // LOGIC: SYSTEM TOOLS
+        function route(v, btn) {
+            document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('active'));
+            document.getElementById(v).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function showAlert(txt, color) {
+            const a = document.getElementById('sys-alert');
+            a.innerText = txt; a.style.background = color;
+            a.style.display = 'block';
+            setTimeout(() => a.style.display = 'none', 3000);
+        }
+
+        function loadLiveStats() {
+            db.ref('system/online_nodes').on('value', s => {
+                document.getElementById('count-online').innerText = s.numChildren();
+                const list = document.getElementById('staff-online-list');
+                if(list) {
+                    list.innerHTML = "";
+                    s.forEach(c => {
+                        list.innerHTML += `<div class="item-row" style="font-size:0.8rem"><span>${c.val().email}</span><i class="fas fa-circle" style="color:#0f0; font-size:0.5rem"></i></div>`;
+                    });
+                }
+            });
+            db.ref('web/inventory').on('value', s => {
+                document.getElementById('count-mods').innerText = s.numChildren();
+            });
+        }
+
+        function sendMsg() {
+            const i = document.getElementById('msg-input');
+            if(!i.value) return;
+            db.ref('system/chat').push({
+                user: MY_EMAIL.split('@')[0],
+                msg: i.value,
+                rank: (MY_EMAIL === GAEL_MASTER) ? 'OWNER' : 'STAFF'
+            });
+            i.value = "";
+        }
+
+        function syncChat() {
+            db.ref('system/chat').limitToLast(20).on('value', s => {
+                const b = document.getElementById('chat-box');
+                b.innerHTML = "";
+                s.forEach(c => {
+                    const d = c.val();
+                    const color = d.rank === 'OWNER' ? 'var(--neon-gold)' : 'var(--neon-blue)';
+                    b.innerHTML += `<div style="margin-bottom:10px; font-size:0.9rem">
+                        <b style="color:${color}">[${d.rank}] ${d.user}:</b> <span style="color:#eee">${d.msg}</span>
+                    </div>`;
+                });
+                b.scrollTop = b.scrollHeight;
+            });
+        }
+
+        function changeMasterPass() {
+            const p = document.getElementById('core-pass-change').value;
+            if(p.length < 4) return showAlert("PASS TOO SHORT", "var(--neon-red)");
+            db.ref('system/config/pass').set(p).then(() => showAlert("CORE UPDATED", "var(--neon-blue)"));
+        }
+
+    </script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 30 },
+                "color": { "value": "#00f2ff" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.1 },
+                "size": { "value": 3 },
+                "line_linked": { "enable": true, "distance": 150, "color": "#00f2ff", "opacity": 0.05, "width": 1 },
+                "move": { "enable": true, "speed": 1 }
+            }
+        });
+    </script>
+</body>
+</html>
